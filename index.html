@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pindou · 拼豆工坊</title>
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Pindou <span>拼豆工坊</span></div>
+  <div class="actions">
+    <span class="offline"><i data-icon="lock"></i>仅在本机处理</span>
+    <button id="help" class="plain"><i data-icon="help"></i>使用说明</button>
+    <button id="save" class="primary"><i data-icon="download"></i>导出图纸</button>
+  </div>
+</header>
+<main>
+  <aside class="settings panel">
+    <div class="heading">
+      <div class="sections" role="group" aria-label="设置面板">
+        <button id="patternTab" aria-pressed="true" aria-controls="patternPanel">图纸设置</button>
+        <button id="adjustTab" aria-pressed="false" aria-controls="adjustPanel">图片调整</button>
+      </div>
+      <button id="reset" class="quiet" title="重置所有设置，保留图片"><i data-icon="reset"></i>重置</button>
+    </div>
+    <section class="input">
+      <button id="upload"><img id="thumb" alt=""><span><b><i data-icon="upload"></i>选择图片</b><small>或拖入、粘贴图片</small></span></button>
+      <input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif">
+      <div class="filename"><span id="name"></span><button class="quiet" id="example">用示例</button></div>
+    </section>
+    <label class="auto" title="平滑相似的邻近色，增强轮廓，减少零散色块"><i data-icon="spark"></i>拼豆优化<input type="checkbox" class="switch" id="optimize"></label>
+    <div id="patternPanel">
+    <section>
+      <div class="line"><label for="size">图纸尺寸</label><span class="sub">长边豆数</span></div>
+      <div class="line size"><input id="size" type="number" min="4" max="200" value="40" step="1"><span id="dims"></span></div>
+      <div class="presets"><button>29</button><button>40</button><button>52</button><button>72</button><button>100</button></div>
+    </section>
+    <section>
+      <div class="line"><label for="palette">色号体系</label><button id="import" class="quiet"><i data-icon="plus"></i>导入色卡</button></div>
+      <select id="palette"></select>
+      <div class="line cap"><label for="limit">最多用色</label><output id="nColors"></output></div>
+      <input type="range" min="2" max="64" value="16" id="limit">
+      <div class="line"><small>2 色</small><label class="check"><input type="checkbox" id="unlimited">不限色数</label></div>
+    </section>
+    <section class="options">
+      <label>去除白底<input type="checkbox" class="switch" id="white"></label>
+      <label>水平镜像<input type="checkbox" class="switch" id="mirror"></label>
+      <label title="直接取样，保留像素硬边">像素画模式<input type="checkbox" class="switch" id="pixel"></label>
+    </section>
+    </div>
+    <div id="adjustPanel" hidden>
+      <section class="sliders">
+        <div class="line"><label for="brightness">亮度</label><output for="brightness" id="brightnessValue">0</output></div>
+        <input type="range" id="brightness" min="-50" max="50" value="0">
+        <div class="line"><label for="contrast">对比度</label><output for="contrast" id="contrastValue">0</output></div>
+        <input type="range" id="contrast" min="-100" max="100" value="0">
+        <div class="line"><label for="saturation">饱和度</label><output for="saturation" id="saturationValue">0</output></div>
+        <input type="range" id="saturation" min="-100" max="100" value="0">
+        <div class="line"><label for="sharpness">锐化</label><output for="sharpness" id="sharpnessValue">0</output></div>
+        <input type="range" id="sharpness" min="0" max="100" value="0">
+        <button class="quiet" id="neutral"><i data-icon="reset"></i>滑杆归零</button>
+      </section>
+      <section class="options">
+        <label>保留关键色<input type="checkbox" class="switch" id="protect" checked></label>
+        <p class="sub" id="protectNote">限制用色时，优先保留醒目的小色块和深色线条。</p>
+        <p class="sub">拼豆优化会平滑碎色、加深中间调并突出轮廓。可在此基础上继续微调。</p>
+      </section>
+    </div>
+  </aside>
+  <article class="panel workspace">
+    <div class="toolbar">
+      <div class="tabs">
+        <button data-mode="flat" title="按色号显示实心色块"><i data-icon="solid"></i>实心像素</button>
+        <button data-mode="beads" class="on"><i data-icon="bead"></i>拼豆</button>
+        <button data-mode="fused" title="模拟熨烫后孔洞缩小的效果"><i data-icon="iron"></i>熨烫</button>
+        <button data-mode="plan"><i data-icon="grid"></i>色号图纸</button>
+        <button data-mode="source"><i data-icon="photo"></i>原图</button>
+      </div>
+      <button id="expand" title="放大工作区" aria-label="切换大图模式"><i data-icon="expand"></i></button>
+    </div>
+    <div id="stage">
+      <canvas id="view" aria-label="图纸预览"></canvas>
+      <span id="tip" hidden></span>
+      <button id="focus" hidden></button>
+      <div class="zoom">
+        <button id="minus" title="缩小"><i data-icon="minus"></i></button><span id="scale"></span>
+        <button id="plus" title="放大"><i data-icon="plus"></i></button>
+        <button id="fit" title="适应窗口"><i data-icon="fit"></i></button>
+      </div>
+    </div>
+    <div class="foot"><span id="info"></span><span id="hint"></span></div>
+  </article>
+  <aside class="panel materials">
+    <div class="heading"><h2><i data-icon="stack"></i>用豆清单</h2><button id="csv" class="quiet" title="下载用豆清单"><i data-icon="download"></i>CSV</button></div>
+    <div class="stats"><div><b id="total"></b> 颗<small>用豆总数</small></div><div><b id="count"></b> 色<small>实际用色</small></div></div>
+    <div class="line sub listhead"><span>色号</span><span>数量（颗）</span></div>
+    <div id="list"></div>
+    <div class="listfoot"><i data-icon="pointer"></i>点击色号，单独查看对应位置</div>
+  </aside>
+</main>
+<div id="drag" hidden>松开鼠标，生成图纸</div>
+<dialog id="dialog"><div class="heading"><h2 id="title"></h2><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
+  <div id="exports">
+    <div id="summary"></div>
+    <label>导出内容<select id="kind">
+      <option value="plan">色号图纸 PNG · 含坐标和用豆清单</option>
+      <option value="flat">实心像素 PNG</option>
+      <option value="beads">拼豆效果 PNG</option>
+      <option value="fused">熨烫效果 PNG · 模拟预览</option>
+      <option value="print">A4 分页打印 / 另存为 PDF</option>
+      <option value="csv">用豆清单 CSV</option>
+    </select></label>
+    <label id="back">图片底色<select id="bg"><option value="white">纯白底</option><option value="clear">透明底</option></select></label>
+    <label id="tiles" hidden>每页最多容纳<select id="tile"><option>29</option><option>40</option><option>52</option></select>列 × 同样行数，末页按实际范围绘制</label>
+    <p id="exportNote"></p>
+    <button id="download" class="primary"><i data-icon="download"></i>保存文件</button>
+  </div>
+  <div id="imports">
+    <p>准备 UTF-8 编码的 CSV，每行填写一个色号和十六进制颜色值。色号最多 8 个字符，不能重复。</p>
+    <pre>色号,HEX<br>A01,#FEEDC1<br>B02,#32AB96<br>C03,#473534</pre>
+    <p>可先下载当前色卡，删掉手里没有的颜色，再导入使用。自定义色卡仅在本次打开期间保留。</p>
+    <button id="template" class="outline">下载当前色卡 CSV</button>
+    <button id="load" class="primary">选择色卡文件</button>
+    <input hidden id="custom" type="file" accept=".csv,.txt,.tsv">
+  </div>
+  <div id="guide">
+    <h3>从图片开始</h3><p>选择、拖入或粘贴图片，长边填 4–200 颗，短边按比例计算。照片建议从 72 颗开始。像素画模式保留硬边，适合像素素材。</p>
+    <h3>调整图片</h3><p>照片可先开「拼豆优化」减少碎色、突出轮廓。切到「图片调整」拖动滑杆可实时试色，双击单个滑杆归零。保留关键色会在限色时优先照顾局部醒目的颜色。所有调整都从原图重新计算。</p>
+    <h3>查看效果</h3><p>实心像素适合判断配色，拼豆显示圆环，熨烫模拟豆子融合后的小孔与接缝。三种预览共用同一张图纸。原图保留导入时的颜色和方向。</p>
+    <h3>配色与留空</h3><p>选与你手里豆子匹配的色卡。透明区域自动留空，去除白底只清除连到边缘的近白色。调整最多用色可以减少零散色号。重置保留原图。</p>
+    <h3>照图拼豆</h3><p>色号图纸中，左上角是第 1 行第 1 列，空格不用放豆。滚轮缩放，按住拖动。点击清单可高亮一种颜色，再点一次取消。导出始终保留全图。大图可选 A4 分页，打印时开启背景图形，关闭页眉和页脚。分页图供读图，尺寸不与实物板等大。</p>
+    <h3>色卡出处</h3><p>内置色卡来自 HansBug/pindou-color-data（MIT）。屏幕色值仅供参考，同一品牌也可能有不同版本，请核对实物色卡。优肯 C/CE 仅收录这两组，M 排除透明 MH1，盼盼和咪小窝排除未识别编号。</p>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="printout"></div>
+<script src="data/palettes.js"></script>
+<script src="app/engine.js"></script>
+<script src="app/sample.js"></script>
+<script src="app/render.js"></script>
+<script src="app/main.js"></script>
+</body></html>
